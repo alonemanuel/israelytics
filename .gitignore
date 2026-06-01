@@ -2,6 +2,7 @@
 .idea/
 .vscode/
 .DS_Store
+.claude/
 
 # Claude Code git worktrees (local feature workspaces)
 .claude/worktrees/
