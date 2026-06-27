@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import type { Dataset } from "@/lib/types";
+import type { MapDataset } from "@/lib/types";
 import { makeColor, NO_DATA_COLOR } from "@/lib/colorScale";
 
-export default function Legend({ dataset }: { dataset: Dataset }) {
+export default function Legend({ dataset }: { dataset: MapDataset }) {
   const { gradient, lo, hi } = useMemo(() => {
     const color = makeColor(dataset.colorScale);
     const [a, b] = dataset.colorScale.domain;

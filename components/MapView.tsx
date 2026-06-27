@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as d3 from "d3";
-import type { BorderGeometry, Dataset, GeoData, PolygonCity, Part } from "@/lib/types";
+import type { BorderGeometry, MapDataset, GeoData, PolygonCity, Part } from "@/lib/types";
 import { cellValue, cellParts } from "@/lib/types";
 import { makeColor } from "@/lib/colorScale";
 
@@ -37,7 +37,7 @@ export default function MapView({
 }: {
   geo: GeoData;
   border: BorderGeometry | null;
-  dataset: Dataset | null;
+  dataset: MapDataset | null;
   step: number;
 }) {
   const svgRef = useRef<SVGSVGElement | null>(null);

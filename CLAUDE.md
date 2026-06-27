@@ -50,7 +50,8 @@ pipeline/            Python: raw sources -> standard JSON (never knows about ren
     build_border.py      -> public/data/border.json (dissolved national outline)
   elections/             SHARED source: raw Knesset results, feeding many datasets
     sources/             raw election files 17-25 (per-locality CSVs + 17/18 ballot-box), committed
-    SOURCE.md            source links + how the reader parses them
+    source.json          machine-readable provenance: provider, per-file URL + download date
+    SOURCE.MD            source links + how the reader parses them (human prose)
   datasets/              one provenance package per dataset (a reduction of a source)
     _TEMPLATE/           copy to start a new dataset (SOURCE.md, build.py, sources/)
     haredi-vote/         (Shas + UTJ) / valid  — reads ../../elections/sources
@@ -95,6 +96,10 @@ The pipeline produces data; the frontend is a pure view. Keep that boundary.
   "descriptionHe": "...",          // one-line teaser shown under the header
   "infoHe": "**מה רואים כאן?**\n...", // OPTIONAL longer methodology (markdown-lite, ⓘ panel)
   "unit": "margin",                // "percent" | "margin" | ... drives value formatting
+  "sources": [                     // REQUIRED: where numbers came from (shown in ⓘ panel as links)
+    {"titleHe":"ועדת הבחירות המרכזית","title":"Central Elections Committee",
+     "url":"https://bechirot.gov.il/","noteHe":"תוצאות הכנסת ה-17 עד ה-25"}
+  ],
   "colorScale": { "type":"diverging", "scheme":"RdBu", "domain":[-1,1], "midpoint":0 },
   "timesteps": [ {"id":"k19","label":"הכנסת ה-19","sub":"Jan 2013"} /* ... */ ],
   "cities": {
@@ -148,12 +153,14 @@ optional; when present an ⓘ button opens a panel rendering it (markdown-lite:
    - *Reusing an existing shared source* (e.g. the Knesset results) → don't copy raw;
      read it via the shared package, e.g. `from elections import SOURCES_DIR`, and put
      your reduction in `common/` next to the others (see `right_left_margin`/`top_parties`).
-3. Fill in `<id>/SOURCE.md` — **especially the source links and the method** (for a
-   reused source, point at its package's `SOURCE.md` and document *your* reduction).
-   Required, not optional: a folder of numbers with no provenance is the exact thing
-   this structure exists to prevent.
+3. Fill in `<id>/SOURCE.md` (human prose) and `<id>/source.json` (machine-readable) —
+   **especially the source links and the method**. Both are required: a folder of numbers
+   with no provenance is the exact thing this structure exists to prevent.
+   For a reused source, point at its package's docs and document *your* reduction.
 4. Implement `<id>/build.py` to emit `public/data/datasets/<id>.json` keyed by CBS
    code, registering itself in `index.json`. It appears in the picker automatically.
+   - **Always** embed `sources` in `META` — read from `source.json`, pass through to
+     the output JSON. The ⓘ panel shows these as links so users can verify the data.
    - Optionally set `infoHe` (ⓘ methodology panel) and emit `{v, parts}` cells to
      give each city a tooltip breakdown — both are generic, no frontend changes needed.
 

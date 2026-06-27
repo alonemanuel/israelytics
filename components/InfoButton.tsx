@@ -44,6 +44,7 @@ export default function InfoButton({ dataset }: { dataset: Dataset }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const info = dataset.infoHe ?? dataset.info;
+  const sources = dataset.sources?.filter((s) => s.titleHe || s.title) ?? [];
 
   useEffect(() => setMounted(true), []);
 
@@ -55,7 +56,7 @@ export default function InfoButton({ dataset }: { dataset: Dataset }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!info) return null;
+  if (!info && sources.length === 0) return null;
 
   // The overlay is portaled to <body> so it escapes the header's
   // backdrop-filter, which would otherwise be the containing block for our
@@ -71,7 +72,26 @@ export default function InfoButton({ dataset }: { dataset: Dataset }) {
           </button>
         </div>
         <div className="info-body">
-          <MarkdownLite text={info} />
+          {info && <MarkdownLite text={info} />}
+          {sources.length > 0 && (
+            <div className="info-sources">
+              <h3>מקורות</h3>
+              <ul>
+                {sources.map((s, i) => (
+                  <li key={i}>
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer">
+                        {s.titleHe ?? s.title}
+                      </a>
+                    ) : (
+                      <span>{s.titleHe ?? s.title}</span>
+                    )}
+                    {s.noteHe && <span className="source-note"> — {s.noteHe}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -282,6 +282,18 @@ real 50R/70L seat split), flipping right from 2009 on; coverage 95–99% of vali
 axis); a three-bloc scheme with a neutral center (user chose two-bloc); a single
 global party table (wrong, per above).
 
+### 2026-06-01 — Transparency as a design requirement: `sources` field + `source.json`
+**What:** Every dataset output JSON carries a `sources` array (`[{titleHe, title, url, noteHe}]`) pointing
+to where its numbers came from. Each source package gets a `source.json` (machine-readable provenance:
+provider, per-file URL, download date, granularity). The ⓘ info panel surfaces sources as links.
+**Why:** Some datasets are politically charged. Transparency about provenance is a first-class requirement,
+not an afterthought — users should always be able to verify the data and trace it to an official source.
+**Rejected:** Prose-only `SOURCE.md` for users — too long and developer-facing. Sources-as-prose buried
+in `infoHe` — not machine-readable, can't be linked reliably. A separate `/sources` page — a per-dataset
+panel is more contextual (the user is already looking at that dataset).
+**Convention:** No dataset ships without `sources` in its output JSON and a `source.json` in its source
+package. URLs in `source.json` may be `null` until the actual download link is confirmed; fill them in.
+
 ### 2026-06-01 — Generic per-cell breakdown (`{v, parts}`) + per-dataset `infoHe`
 **What:** Two extensions so a dataset can say more than one number. (1) A cell may be
 `{v, parts:[{labelHe,value,tag?}]}` instead of a bare number — `v` still drives the

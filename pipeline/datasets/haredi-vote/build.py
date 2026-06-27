@@ -22,6 +22,14 @@ ELECTION_SOURCES = SOURCES_DIR
 GEO_SOURCES = os.path.join(HERE, "..", "..", "basemap", "sources")
 DATASETS = os.path.join(ROOT, "public", "data", "datasets")
 
+_elections_meta = json.load(open(os.path.join(HERE, "..", "..", "elections", "source.json"), encoding="utf-8"))
+ELECTION_SOURCES_REF = [{
+    "titleHe": _elections_meta["providerHe"],
+    "title": _elections_meta["provider"],
+    "url": _elections_meta["providerUrl"],
+    "noteHe": "תוצאות הכנסת ה-17 עד ה-25 (2006–2022)",
+}]
+
 DATASET_ID = "haredi-vote"
 META = {
     "id": DATASET_ID,
@@ -41,6 +49,7 @@ META = {
     "colorScale": {"type": "sequential", "scheme": "Purples", "domain": [0, 1],
                    "power": 0.55},
     "timesteps": [{"id": f"k{n}", "label": f"הכנסת ה-{n}", "sub": d} for n, d in ELECTIONS],
+    "sources": ELECTION_SOURCES_REF,
 }
 
 

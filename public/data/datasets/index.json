@@ -10,5 +10,12 @@
     "titleHe": "ימין מול שמאל",
     "title": "Right vs Left vote",
     "descriptionHe": "המרווח בין גוש הימין לגוש השמאל מתוך סך קולות שני הגושים: ‎1+‎ כולו ימין (כחול), ‎1-‎ כולו שמאל (אדום)."
+  },
+  {
+    "id": "haredi-army",
+    "view": "chart",
+    "titleHe": "גיוס חרדים לצבא",
+    "title": "Haredi military service",
+    "descriptionHe": "חרדים בגיל גיוס, יעד הגיוס, וכמה מתגייסים בפועל — לפי שנה."
   }
 ]

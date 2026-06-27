@@ -66,7 +66,18 @@ export function cellParts(cell: Cell | null | undefined): Part[] | null {
   return cell.parts ?? null;
 }
 
-export interface Dataset {
+export interface SourceRef {
+  title?: string;
+  titleHe?: string;
+  url?: string | null;
+  noteHe?: string;
+}
+
+// ── Map datasets ────────────────────────────────────────────────────────────
+// view is optional for backwards compat; absence means "map".
+
+export interface MapDataset {
+  view?: "map";
   id: string;
   title: string;
   titleHe: string;
@@ -74,15 +85,52 @@ export interface Dataset {
   descriptionHe?: string;
   info?: string; // longer reader-facing methodology (markdown-lite)
   infoHe?: string;
+  sources?: SourceRef[];
   unit: string;
   colorScale: ColorSpec;
   timesteps: Timestep[];
   cities: Record<string, Record<string, Cell>>; // CBS code -> {timestep_id -> cell}
 }
 
+// ── Chart datasets ───────────────────────────────────────────────────────────
+// National time-series data visualised as a bar/line chart rather than a map.
+
+export interface ChartSeries {
+  id: string;
+  labelHe: string;
+  color: string;
+  style?: "bar" | "line"; // default "bar"
+  data: Record<string, number>; // timestep -> value
+}
+
+export interface ChartDataset {
+  view: "chart";
+  id: string;
+  title: string;
+  titleHe: string;
+  descriptionHe?: string;
+  info?: string;
+  infoHe?: string;
+  sources?: SourceRef[];
+  yAxisLabelHe?: string;
+  timesteps: string[]; // ordered x-axis keys (years, etc.)
+  series: ChartSeries[];
+}
+
+// ── Union ────────────────────────────────────────────────────────────────────
+
+export type Dataset = MapDataset | ChartDataset;
+
+export function isChartDataset(d: Dataset): d is ChartDataset {
+  return d.view === "chart";
+}
+
+// ── Registry (index.json) ────────────────────────────────────────────────────
+
 export interface DatasetSummary {
   id: string;
   title: string;
   titleHe: string;
   descriptionHe?: string;
+  view?: "map" | "chart"; // used to skip geo loading for chart datasets
 }

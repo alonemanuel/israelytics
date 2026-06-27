@@ -1,0 +1,90 @@
+{
+  "titleHe": "תוצאות הבחירות לכנסת",
+  "title": "Knesset Election Results",
+  "providerHe": "ועדת הבחירות המרכזית",
+  "provider": "Central Elections Committee",
+  "providerUrl": "https://bechirot.gov.il/",
+  "files": [
+    {
+      "filename": "17-kalpiot.xls",
+      "election": 17,
+      "labelHe": "הכנסת ה-17",
+      "date": "2006-03-28",
+      "granularity": "ballot-box",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "18-kalpiot.csv",
+      "election": 18,
+      "labelHe": "הכנסת ה-18",
+      "date": "2009-02-10",
+      "granularity": "ballot-box",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "19.csv",
+      "election": 19,
+      "labelHe": "הכנסת ה-19",
+      "date": "2013-01-22",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "20.csv",
+      "election": 20,
+      "labelHe": "הכנסת ה-20",
+      "date": "2015-03-17",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "21.csv",
+      "election": 21,
+      "labelHe": "הכנסת ה-21",
+      "date": "2019-04-09",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "22.csv",
+      "election": 22,
+      "labelHe": "הכנסת ה-22",
+      "date": "2019-09-17",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "23.csv",
+      "election": 23,
+      "labelHe": "הכנסת ה-23",
+      "date": "2020-03-02",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "24.csv",
+      "election": 24,
+      "labelHe": "הכנסת ה-24",
+      "date": "2021-03-23",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    },
+    {
+      "filename": "25.csv",
+      "election": 25,
+      "labelHe": "הכנסת ה-25",
+      "date": "2022-11-01",
+      "granularity": "per-locality",
+      "url": null,
+      "downloaded": null
+    }
+  ]
+}
