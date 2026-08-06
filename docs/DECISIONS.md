@@ -301,6 +301,127 @@ hardcoding a party-breakdown type (would not generalize to other datasets).
 **Note:** `infoHe` panel is portaled to `<body>` — the header's `backdrop-filter`
 (`.glass`) is a containing block that otherwise traps `position:fixed` children.
 
+### 2026-06-01 — Map geometry fixes: real Golan, coast flush to cities, visible lakes
+**What:** Reworked `build_border.py` to fix three wrong things in the silhouette and to
+add an inland-water layer (`public/data/water.json`, drawn by `MapView`).
+- **Golan.** Replaced the *convex hull of the easternmost city anchors* (a crude straight
+  blob) with a real **Golan Heights** boundary from Natural Earth 10m `admin_0_disputed_areas`
+  (`sources/border-src/golan.json`). The hull both mis-shaped the NE and was redundant now
+  that the body already unions the city polygons.
+- **Coast flush to cities.** The `israel.json` outline sits ~10 km offshore, so the
+  silhouette showed a fat "beach" west of the coastal cities. We subtract that offshore
+  strip — everything between the cities and the open Mediterranean — using a hand-drawn
+  offshore polygon whose eastern edge tracks the coast, **bounded north of Gaza** so it never
+  touches the Gaza-envelope / western-Negev localities. (First attempt auto-detected "the sea"
+  as a connected exterior component; because the Mediterranean wraps around the south to the
+  eastern/northern borders — and merges with the Gaza coast — buffering it clipped *all*
+  borders and ate Ashkelon + the Gaza envelope. The bounded hand-drawn polygon is the fix.)
+  *Crucially, the coastline must be the **same geometry as the city regions** or it reads as
+  weird in/out slivers — the land edge weaving across the city edges.* So the coast becomes the
+  seaward edge of the **coastal-city union itself**, full-resolution, with gaps between towns
+  bridged (`COAST_BRIDGE` close) for a smooth beach line, and it is **not** re-simplified (only
+  the inland/eastern/southern borders are). The body is simplified *before* the coast is built,
+  so the file stays small (57 KB vs geo.json's ~1 MB) while the coast stays bit-for-bit on the
+  city edges. Result: 0 cities outside the land.
+- **Visible lakes.** The Kinneret and Dead Sea (Natural Earth 10m `lakes`,
+  `sources/border-src/water.json`) are subtracted from the landmass (Kinneret → a hole;
+  Dead Sea → an eastern shoreline indentation) and re-emitted as `water.json`, which the
+  frontend draws as its own layer in a teal `--water` token (distinct from the RdBu
+  political blue) with a real shoreline.
+**Why:** all three were visibly wrong and the user asked for a beautiful, correct map. Cutting
+the lakes from the land *and* drawing them as a layer means the silhouette's edge/shadow
+respect the water while the lakes always read clearly as water regardless of overlap.
+**Rejected:** (a) deriving the lakes as holes in the dissolved city polygons — the cities ring
+the Kinneret but not the Israel/Jordan-straddling Dead Sea, so it wouldn't close; (b) swapping
+in a higher-res downloaded coastline — wouldn't be *flush with our city polygons*, which is
+what was asked; (c) eroding the whole body inward to the cities — would shrink the eastern/
+southern borders (no cities sit right at those) and distort the silhouette.
+**Note:** `border.json` carries the Kinneret as a hole; `.landmass` uses `fill-rule: evenodd`
+so the hole cuts through regardless of ring winding. Verified with the real d3 projection
+(geoIdentity + cos-lat) rasterized headless, since a browser couldn't be installed here.
+
+### 2026-06-03 — Map pan: momentum fling + rubber-band spring-back
+**What:** Dragging the map can now be "flung" — on release the pan coasts with a
+decaying velocity (sampled over a short trailing time window, so a pause before
+lifting reads ~0 and doesn't fling). Pan is also no longer locked at the
+whole-country zoom: `translateExtent` is padded (`PAD = 0.55·VB`) so the map can be
+pulled/flung past its bounds at any zoom, and when the gesture/momentum settles it
+eases back to the in-bounds fit (`easeCubicOut`, 420ms) — the native rubber-band feel.
+**Why:** d3-zoom ships no inertia *by design* (d3/d3-zoom#67, d3/d3#2096), and with a
+hard `translateExtent` the k=1 view is fully locked, so a fling had nowhere to go and
+read as "broken." The ~40-line decay loop is the standard kinetic-scroll algorithm, not
+a bespoke wheel.
+**Gotcha (the load-bearing bit):** d3-zoom only enforces `translateExtent` for
+*interactive* gestures — programmatic `zoom.transform` calls are **not** constrained. So
+the momentum loop must clamp the transform itself each frame (to the padded bounds) using
+d3's own constrain math; the same math against the tight bounds gives the spring-back
+target. Without the manual clamp the fling flew off unconstrained and never settled.
+**Rejected:** (a) swapping `d3.zoom` for a library with built-in inertia (anvaka/panzoom) —
+would mean re-plumbing the four things d3.zoom is wired into (label placement, pinned-tooltip
+following, scaleExtent/translateExtent, the +/−/reset buttons) to save ~40 lines; (b) keeping
+the map locked at base zoom (zoom-to-fling) — the user wanted to swipe the map around freely.
+**Note:** verified headless (puppeteer): base-zoom fling coasts to the pad wall then springs
+back to centered; a zoomed-in fling coasts and stays put (no spurious snap). A pause-then-lift
+doesn't fling.
+
+### 2026-06-03 — Fling velocity: throw look-back, event timestamps, edge-clamp
+**What:** Three refinements to the fling, each a real bug found only against the live
+**touch/mobile** build (mouse/desktop testing — including headless and emulated touch —
+never surfaced them):
+- **Velocity = average over a ~170ms look-back** (oldest sample within the window →
+  last), not the last inter-sample delta. A short window measures only the
+  *decelerating tail* of a flick — the hand slows as it lifts — so it read the throw
+  as ≈0 and "flinging did nothing." 170ms reaches back into the fast part of the throw.
+- **Timestamps from each source event's own `timeStamp`**, not `performance.now()` at
+  handler time. On mobile, touch events can be delivered *batched within one animation
+  frame*, so `performance.now()` collapses to ~0 elapsed and velocity reads 0.
+- **Momentum coast clamps to the TIGHT bounds** (stops at the content edge), not the
+  padded bounds. A hard flick built enough speed to coast *past* the edge into the
+  overscroll padding and then spring back — a jarring bounce that read as "fast flicks
+  don't glide." The padding/rubber-band now applies to finger-dragging only.
+**Why:** the journey reached for several velocity estimators (trailing window → EMA →
+look-back); the look-back average is what held up across slow/fast/decelerating real
+flicks. The damp on a pre-lift pause keeps a deliberate hold from flinging while a prompt
+release (gap < grace) keeps full speed.
+**Note:** diagnosed with a temporary on-screen velocity/coast readout on the deployed
+preview (emulated touch flung fine, so the bug was invisible locally); removed before merge.
+
+### 2026-06-03 — City-name label gate eases quadratically with zoom
+**What:** The weight gate that decides which cities get a name label
+(`minW = LABEL_W0 / k`) now falls off as `LABEL_W0 / k²`. At `k=1` it is unchanged
+(~150000, the top few cities); it crosses below the smallest city weight (62) around
+`k≈50`, so **every city eventually earns a label if you zoom in close enough** (and
+the deeper 240× range below leaves ample headroom past that crossover).
+**Why:** with the linear gate, max zoom only reached `minW=2500` — 1005 of 1213 cities
+could *never* show a label at any zoom, which is what the user hit. The existing
+weight-priority collision pass still prevents overlap, so labels just fill in
+progressively as space opens up rather than all appearing at once.
+**Rejected:** removing the gate entirely (would dump every label the moment two centroids
+stop colliding, and thrash the collision loop at low zoom); a hard "show-all above k=N"
+switch (abrupt pop-in instead of a smooth fill).
+
+### 2026-06-03 — Deeper zoom + a clickable floor for the smallest dots
+**What:** raised the map's max zoom from 60× to 240× (`zoom.scaleExtent`) and bumped the
+point-dot minimum radius from 1.3 to 2.2 (`dotR` range).
+**Why:** the tiniest localities — small polygon enclaves and the ~30 point-dot settlements —
+were too small to hover or tap, and 60× wasn't enough to enlarge a tiny polygon to a clickable
+size. Dots are drawn at a constant screen size (`r = dotR(weight) / k`), so zoom alone never
+grows them; it only spreads them apart. So the fix is two-pronged: more zoom headroom for tiny
+polygons, and a slightly larger baseline hit target for the smallest dots.
+**Rejected:** an invisible oversized hit-circle per dot (extra layer + stroke-scaling bookkeeping
+under the zoom transform for marginal gain over a modestly larger visible radius).
+
+### 2026-06-03 — Faster zoom + double-click-to-zoom-at-cursor
+**What:** with the range now 240×, reaching the deep end was tedious. Sped it up three ways:
+button step 1.8→2.5× (≈6 clicks to max vs ≈9), wheel/trackpad delta ×3 over d3's default, and
+re-enabled double-click (`dblclick.zoomin`) to zoom 3× **toward the cursor**.
+**Why:** zoom is multiplicative (already "exponential"), so the real cost was the number of
+steps + the zoom-then-pan dance to center a tiny place. Double-click-at-cursor collapses both:
+aim at the place, double-click, it grows under the pointer. The constant per-step factor is kept
+(predictable) rather than accelerating held buttons.
+**Rejected:** accelerating zoom while a button is held (unpredictable, fiddly to tune); a much
+larger single-step factor (jumpy, easy to overshoot a small target).
+
 ### 2026-08-06 — Commit `.claude/`; statement-writing is a project skill
 **What:** Reverses "Ignore .claude/ directory entirely". `.claude/` is tracked, with
 two exceptions kept local: `.claude/worktrees/` (per-branch workspaces) and
