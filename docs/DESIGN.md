@@ -83,6 +83,25 @@ is a `.glass` panel anchored under the input; the active row uses `--accent-soft
 `--accent-strong`. RTL-aware via logical properties. Picking a result hands the city's
 CBS key up to `MapView`, which zooms in on it and selects it (pins the tooltip).
 
+## Topbar nav link
+
+`.nav-link` is a pill `<a>` in the topbar actions cluster (between the dataset picker
+and the theme toggle), styled to match `.picker select`: `--surface-solid` fill,
+`--border-strong` border, `999px` radius, `--text-sm`/600, with a 15 px `currentColor`
+icon. Hover and focus take `--accent` like every other control. It is a plain anchor,
+not `next/link` — it points at a static file in `public/`, not an App Router route.
+
+**Below 560 px the label hides and the pill becomes icon-only**, keeping its accessible
+name from `aria-label`. At that width the topbar cannot hold four controls *and* the
+wordmark, so `.brand .wordmark` hides too and the "י" mark carries the identity; the
+ⓘ info button sits outside the wordmark span and stays visible. Squeezing the controls
+instead was tried and rejected: `.brand` has no min-width, so it collapses to zero and
+spills "Israelytics" out from under the controls. Letting `.topbar-actions` wrap was
+also rejected — it put each control on its own line and tripled the topbar height.
+
+**Any fifth topbar control will not fit a phone.** Put it behind an overflow menu or
+outside the topbar rather than shaving the remaining widths.
+
 ## Spacing & radius
 
 ```
