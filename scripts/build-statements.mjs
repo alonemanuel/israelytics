@@ -78,10 +78,37 @@ const html = `<!doctype html>
 
   /* Action row — sits in normal flow directly under its band, so opening it
      pushes the rest of the page down instead of covering the last statement. */
+  /* Open/close is a height animation. Animating grid-template-rows between
+     0fr and 1fr gets a real transition to the row's natural height, which
+     max-height can only fake with a guessed value. */
+  #actions-slot {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 190ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #actions-slot[data-open="true"] { grid-template-rows: 1fr; }
+  /* The clip element carries no padding of its own. Padding is not clipped by
+     overflow:hidden, so a padded element here would keep a few pixels of height
+     when collapsed — showing a sliver of page background between the bands. */
+  #actions-clip {
+    overflow: hidden;
+    min-height: 0;
+  }
+  #actions {
+    opacity: 0;
+    transition: opacity 130ms ease 40ms;
+  }
+  #actions-slot[data-open="true"] #actions { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #actions-slot, #actions { transition: none; }
+  }
+
   #actions {
     display: flex;
     align-items: center;
     gap: 0.25rem;
+    /* Pushes "go to" to the far edge, away from the in-place actions. */
     /* Matches the band's inline padding so the icons line up under the text. */
     padding: 0 calc(0.3em - 0.4rem) 0.5rem;
     font-size: 1rem;
@@ -101,6 +128,7 @@ const html = `<!doctype html>
   }
   #actions button:hover { opacity: 1; }
   #actions button[disabled] { opacity: 0.4; cursor: default; }
+  #goto { margin-inline-start: auto; }
   #actions svg {
     width: 0.95rem;
     height: 0.95rem;
@@ -149,16 +177,22 @@ const html = `<!doctype html>
 
 <!-- Icon-only, so every button carries an aria-label and a title: the label is
      the only name a screen reader or a hovering reader gets. -->
-<div id="actions" role="toolbar" aria-label="פעולות על המשפט" hidden>
+<div id="actions-slot" data-open="false">
+<div id="actions-clip">
+<div id="actions" role="toolbar" aria-label="פעולות על המשפט">
   <button type="button" id="copy" aria-label="העתקה" title="העתקה">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-  </button>
-  <button type="button" id="goto" aria-label="מעבר לעמוד המשפט" title="מעבר לעמוד המשפט">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
   </button>
   <button type="button" id="share" disabled aria-label="שיתוף (בקרוב)" title="שיתוף — בקרוב">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
   </button>
+  <!-- Last in the DOM and pushed to the far edge: "go to" leaves the page, so
+       it sits apart from the actions that act on the statement in place. -->
+  <button type="button" id="goto" aria-label="מעבר לעמוד המשפט" title="מעבר לעמוד המשפט">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+  </button>
+</div>
+</div>
 </div>
 
 <section id="detail" aria-live="polite">
@@ -223,6 +257,7 @@ const html = `<!doctype html>
 
   const bands = document.getElementById("bands");
   const actions = document.getElementById("actions");
+  const slot = document.getElementById("actions-slot");
   const copyBtn = document.getElementById("copy");
   const gotoBtn = document.getElementById("goto");
   const backBtn = document.getElementById("back");
@@ -270,15 +305,22 @@ const html = `<!doctype html>
     const shade = shades[i];
     actions.style.backgroundColor = shade.bg;
     actions.style.color = shade.fg;
-    actions.hidden = false;
-    els[i].after(actions);
+    els[i].after(slot);
+    // Moving an element resets any in-flight transition, so when the row jumps
+    // from one band to another it would appear fully open with no animation.
+    // Forcing a reflow between the move and the flag makes the browser start
+    // the transition from the collapsed state each time.
+    slot.dataset.open = "false";
+    void slot.offsetHeight;
+    slot.dataset.open = "true";
     resetCopyIcon();
   }
 
   function deselect() {
     selected = null;
     bandEls().forEach((el) => el.setAttribute("aria-selected", "false"));
-    actions.hidden = true;
+    // Left in the DOM rather than removed, so the collapse can animate.
+    slot.dataset.open = "false";
   }
 
   // Closing is re-clicking the band (see select()); Escape is kept as the
