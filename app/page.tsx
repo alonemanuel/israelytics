@@ -54,7 +54,10 @@ export default function Home() {
           <div className="mark">י</div>
           <div className="titles">
             <h1>
-              Israelytics
+              {/* The wordmark hides on phones to make room in the actions
+                  cluster; the "י" mark carries the identity there. Wrapped so
+                  the ⓘ button beside it stays visible. */}
+              <span className="wordmark">Israelytics</span>
               {dataset && <InfoButton dataset={dataset} />}
             </h1>
             {dataset?.descriptionHe && <p>{dataset.descriptionHe}</p>}
@@ -70,6 +73,15 @@ export default function Home() {
           {index.length > 0 && (
             <DatasetPicker index={index} selectedId={selectedId} onSelect={setSelectedId} />
           )}
+          {/* A plain anchor, not next/link: the statements page is a static file
+              in public/, not an App Router route, so client-side navigation to
+              it would 404. */}
+          <a className="nav-link" href="/hebrew-colors.html" title="משפטים" aria-label="משפטים">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 11h16M4 16h9" />
+            </svg>
+            <span>משפטים</span>
+          </a>
           <ThemeToggle />
         </div>
       </header>

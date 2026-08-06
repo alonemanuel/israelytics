@@ -200,6 +200,28 @@ main {
 /* actions cluster at the inline-end of the top bar */
 .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 
+/* ---------- topbar nav link ---------- */
+/* Same pill as .picker select, so the actions cluster reads as one row of
+   controls rather than a control plus a stray link. */
+.nav-link {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface-solid); color: var(--ink);
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  padding-block: 9px; padding-inline: 15px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--text-sm); font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+  transition: border-color .15s, color .15s;
+}
+.nav-link:hover { border-color: var(--accent); color: var(--accent); }
+.nav-link:focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.nav-link svg {
+  width: 15px; height: 15px; display: block; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+}
+
 /* ---------- theme toggle ---------- */
 .theme-toggle {
   flex: none; width: 38px; height: 38px; border-radius: 999px;
@@ -537,10 +559,23 @@ main {
   .timeline { padding: 12px 8px; }
   .timeline .ticks { min-height: 150px; }
   .legend { font-size: var(--text-xs); padding: 9px 11px; }
-  .search input { width: 130px; max-width: 32vw; }
+  /* Four controls have to share a phone-width row. The link drops to icon-only
+     and the search field gives up the width, because it re-expands on focus
+     while the dataset name — the one label that must stay readable — cannot.
+     Wrapping the cluster was the other option; it put each control on its own
+     line and tripled the topbar height, costing more map than this does. */
+  .nav-link span { display: none; }
+  .nav-link { padding-inline: 11px; }
+  .topbar-actions { gap: 6px; }
+  .search input { width: 84px; max-width: 26vw; }
   .search input:focus-visible, .search input:focus { width: 150px; max-width: 38vw; }
+  /* A phone topbar cannot hold four controls and the wordmark. Squeezing the
+     controls only made .brand collapse and spill "Israelytics" out from under
+     them, so the wordmark gives up its ~110px and the "י" mark stands in. */
+  .brand .wordmark { display: none; }
+  .picker select { max-width: 40vw; }
 }
 @media (max-width: 380px) {
-  .picker select { max-width: 40vw; }
-  .search input { width: 110px; }
+  .picker select { max-width: 36vw; }
+  .search input { width: 72px; }
 }
