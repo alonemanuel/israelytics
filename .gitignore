@@ -2,10 +2,11 @@
 .idea/
 .vscode/
 .DS_Store
-.claude/
 
-# Claude Code git worktrees (local feature workspaces)
-.claude/worktrees/
+# Claude Code: .claude/ is committed — skills and launch config are shared, and
+# a source of truth nobody can pull isn't one. Two exceptions stay local:
+.claude/worktrees/          # local feature workspaces, one per branch
+.claude/settings.local.json # per-machine permissions, not a project setting
 
 # Node / Next
 node_modules

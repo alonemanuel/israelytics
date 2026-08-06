@@ -300,3 +300,26 @@ long/English/technical for end users — `infoHe` is a curated reader-facing blu
 hardcoding a party-breakdown type (would not generalize to other datasets).
 **Note:** `infoHe` panel is portaled to `<body>` — the header's `backdrop-filter`
 (`.glass`) is a containing block that otherwise traps `position:fixed` children.
+
+### 2026-08-06 — Commit `.claude/`; statement-writing is a project skill
+**What:** Reverses "Ignore .claude/ directory entirely". `.claude/` is tracked, with
+two exceptions kept local: `.claude/worktrees/` (per-branch workspaces) and
+`.claude/settings.local.json` (per-machine permissions). The first thing committed
+under it is `.claude/skills/writing-statements/`, the source of truth for the Hebrew
+statements shown on the site, plus a `check.mjs` that reports character count and
+predicted phone line-count for a candidate statement.
+**Why:** The editorial rules for on-site statements are project knowledge, not
+personal tooling — a source of truth nobody else can pull isn't one. Three rules
+matter enough to write down: a statement must fit a phone (≤45 chars ≈ two lines at
+32px/375px, measured on the live page, not estimated); it must stand alone, because
+bands get shuffled, screenshotted and quoted individually; and every number in it
+must be computed from `public/data/`, never recalled or estimated. That last one is
+the load-bearing one — an invented statistic about Haredim or any other real group,
+set in 32px type on a public site, is disinformation whatever the intent, and it
+discredits the real figures beside it. The site's politics comes from choosing which
+true things to place next to each other.
+**Rejected:** Putting the rules in `docs/` as prose (they need to load automatically
+when someone is actually writing a statement, which is what a skill does); keeping
+`.claude/` ignored and duplicating the rules into a tracked file (two copies drift);
+a hard character cap enforced in the page (wrapping depends on where the spaces
+fall — the checker advises, the author decides).
