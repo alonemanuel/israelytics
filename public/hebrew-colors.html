@@ -38,21 +38,33 @@
     box-sizing: border-box;
     padding: 0.12em 0.3em;
   }
+  /* Claims about a real group need a visible source. */
+  footer {
+    background: hsl(13, 46%, 22%);
+    color: #fdf6f0;
+    font-size: clamp(0.75rem, 1.4vw, 1rem);
+    line-height: 1.5;
+    padding: 1em 1.4em;
+  }
+  footer a { color: inherit; }
 </style>
 </head>
 <body>
 <script>
+  // Every figure here is computed from public/data/datasets/*.json — i.e. from
+  // the official Knesset results the rest of this project is built on. Numbers
+  // are for the 25th Knesset (Nov 2022) unless the sentence says otherwise.
   const sentences = [
-    "הבוקר עלה מעל הים ושבר את השקט.",
-    "ילדים רצו בשביל החול עד שהגיעו לגדר.",
-    "הקפה התקרר על השולחן בזמן שקראתי.",
-    "רוח מזרחית העבירה את העננים אל ההרים.",
-    "בשוק צעקו המוכרים על מחירי העגבניות.",
-    "הרכבת איחרה, וכולם הביטו באותו לוח.",
-    "בערב נדלקו האורות אחד אחרי השני.",
-    "הכלב ישן מתחת לספסל ולא זז.",
-    "הגשם הראשון הגיע בלי שאיש ציפה לו.",
-    "בסוף היום נשארה רק שורה אחת של אור."
+    "בבני ברק 90% הצביעו למפלגות החרדיות.",
+    "בתל אביב־יפו הצביעו להן 5%.",
+    "בירושלים 42% מהקולות הלכו למפלגות החרדיות.",
+    "במודיעין עילית: 97 אחוז.",
+    "ארצית זה 14% — בדיוק כמו ב־2006.",
+    "תשע כנסות עברו. המספר לא זז.",
+    "בבני ברק הימין מוביל ב־97 נקודות.",
+    "בנצרת השמאל מוביל ב־95.",
+    "בתל אביב־יפו הימין מפסיד ב־38 נקודות.",
+    "אותה מדינה, אותן בחירות."
   ];
 
   // The palette. Every paragraph color is one of these, nudged slightly in
@@ -103,6 +115,13 @@
     p.textContent = sentence;
     document.body.appendChild(p);
   });
+
+  const footer = document.createElement("footer");
+  footer.textContent =
+    "כל הנתונים מחושבים מתוצאות הבחירות לכנסת 17–25 (ועדת הבחירות המרכזית), " +
+    "כפי שהן מעובדות ב־Israelytics. אחוזי ההצבעה החרדית = (ש\"ס + יהדות התורה) מתוך הקולות הכשרים; " +
+    "מרווח ימין/שמאל = (ימין − שמאל) חלקי סכומם. הנתונים הם לכנסת ה־25 (נוב׳ 2022), אלא אם צוין אחרת.";
+  document.body.appendChild(footer);
 </script>
 </body>
 </html>
